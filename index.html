@@ -2,6 +2,8 @@
 <html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
+<link rel="icon" type="image/png" href="./icon.png">
 <title>青柚记账</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:680px;background:#f4f6ef;color:#173e35;font:15px -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;padding:calc(18px + env(safe-area-inset-top)) 14px 110px;font-variant-numeric:tabular-nums}
@@ -65,7 +67,7 @@ dialog{border:none;border-radius:22px;width:min(94%,430px);color:inherit;padding
 .monthTotals .inc{color:#006e54}
 @media(max-width:360px){.monthTotals{padding:0 4%;gap:3px}}
 </style>
-<header><h1>🍈 青柚记账</h1><button onclick="backup()">数据备份</button></header>
+<header><h1><img src="./icon.png" width="32" height="32" style="vertical-align:middle;border-radius:9px" alt=""> 青柚记账</h1><button onclick="backup()">数据备份</button></header>
 <main id="app"></main><footer id="nav"></footer><dialog id="box"></dialog>
 <script>
 const $=id=>document.getElementById(id),key='qingyou1',pad=n=>String(n).padStart(2,'0')
