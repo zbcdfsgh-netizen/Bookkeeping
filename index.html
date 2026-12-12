@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>青柚记账</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:680px;background:#f4f6ef;color:#173e35;font:15px -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;padding:calc(18px + env(safe-area-inset-top)) 14px 110px;font-variant-numeric:tabular-nums}
+header,section,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:7px}
+h1{font-size:21px}h2{font-size:17px;margin:6px 0}button,input,select{font:inherit;color:inherit;border:0;border-radius:12px;background:#edf2ec;padding:10px;min-width:0}button{cursor:pointer}button:active{opacity:.7}.on,.save{background:#155747;color:white}article{background:white;border-radius:22px;padding:16px;margin:13px 0;box-shadow:0 3px 14px #194e3906}
+.hero{background:radial-gradient(circle at 96% 5%,#c6ef8140 0 15%,transparent 15.3% 19%,#c6ef8122 19.3% 28%,transparent 28.3%),#125343;color:white;padding:21px}
+strong{display:block;font-size:32px;margin:5px 0 19px;color:#dcff93}small,.dim{font-size:13px;color:#70837b}.hero small{color:#c3dfd3;display:block;margin-bottom:4px}.hero b{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px;font-size:13px;margin-top:13px}.grid button{padding:5px 0;height:57px;background:#f8faf6;display:flex;flex-direction:column;align-items:center;gap:2px}.grid span{font-size:clamp(9px,2.55vw,12px)}.out{color:#ce5938}.inc{color:#008768}.grid .today{outline:1px solid #188568}.grid .chosen{background:#dff4bd}
+footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);background:white;width:min(100%,680px);padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -5px 30px #173e350b}footer button{flex:1;background:white;padding:13px 0}footer .add{background:#d4fa86;font-weight:bold;flex:1.4}
+dialog{border:none;border-radius:22px;width:min(94%,430px);color:inherit;padding:20px}dialog::backdrop{background:#092c2588}form>*{display:block;width:100%;margin:12px 0}input,select{font-size:16px;width:100%}.item{border-bottom:1px solid #edf2ec;padding:14px 0;width:100%;background:white;text-align:left;border-radius:0}.item div{overflow-wrap:anywhere}.item b{white-space:nowrap}small{display:block;margin-top:4px}.track{background:#edf2ec;border-radius:8px;overflow:hidden;margin:8px 0 20px}.track div{height:8px;background:#55b395}p{text-align:center;line-height:1.7}.tabs{display:flex;gap:3px;font-size:13px}.tabs button{padding:8px}.plain{background:transparent}a{color:inherit}
+
+
+
+.switcher{display:flex;background:#e6ede4;border-radius:14px;padding:3px}
+.switcher button{padding:9px 12px;font-size:14px}
+.switcher button:not(.on){background:transparent}
+.summary select{width:auto;font-weight:bold;background:white;padding:8px}
+.summary .hero{overflow-wrap:anywhere}
+.summary .hero section{flex-wrap:wrap;border-top:1px solid #ffffff29;padding-top:10px}
+.summary strong{margin-bottom:14px}
+.ledger{padding:12px 13px 4px}
+.ledger h2{margin:4px 0}
+.report{display:grid;grid-template-columns:16% 26% 26% 29% 3%;align-items:center;text-align:right;font-size:clamp(12px,3.45vw,15px);padding:13px 0;gap:0}
+.report span:first-child{text-align:left;font-weight:600}
+.report span{overflow-wrap:anywhere}
+.report i{font:17px Arial;color:#99afa8}
+.report.dim{font-size:12px;border-bottom:1px solid #edf2ec;padding:9px 0}
+.report:last-child{border:0}
+.report.item span:nth-child(2){color:#008768}
+.report.item span:nth-child(3){color:#c65332}
+.report.item span:nth-child(4){font-weight:600}
+.report.item span.zero{color:#98a59f}
+@media(max-width:370px){.ledger{padding-inline:8px}.switcher button{padding-inline:8px}.report{font-size:11px}}
+
+.almanac{padding:15px 10px 20px}
+.almanac section{margin:0 4px 16px}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(8px,3vw,22px);align-items:start}
+.mini{background:none;padding:0;text-align:left;border-radius:6px}
+.mini b{display:block;margin:0 0 8px 3px;font-size:15px}
+.mini.current b{color:#008768}
+.dates{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:clamp(9px,2.55vw,14px);line-height:1.85}
+.dates span{position:relative}
+.dates .now{color:white;background:#155747;border-radius:20px}
+.dates .spent:after,.dates .earned:before{content:"";position:absolute;height:2px;width:42%;bottom:0;border-radius:2px}
+.spent:after{left:29%;background:#df704d}
+.earned:before{right:29%;background:#18ac82}
+.spent.earned:after{left:5%}.spent.earned:before{right:5%}
+
+
+.mini{display:grid;grid-template-columns:100%;isolation:isolate}
+.mini b{grid-area:1/1}
+.mini .dates,.mini::after,.monthTotals{grid-area:2/1;border-radius:10px}
+.mini .dates{grid-template-rows:repeat(6,1.85em);padding:4px 1px;filter:grayscale(1)}
+.mini::after{content:"";background:rgba(235,238,237,.84);z-index:1}
+.monthTotals{z-index:2;display:grid;align-content:center;gap:5px;padding:0 7%;font-size:clamp(10px,2.85vw,15px);font-weight:550;text-shadow:0 1px 2px white}
+.monthTotals em{display:flex;justify-content:space-between;align-items:baseline;font-style:normal;gap:2px;flex-wrap:wrap}
+.monthTotals em:last-child{font-weight:750;border-top:1px solid #173e3526;padding-top:4px}
+.monthTotals i{font-style:normal;white-space:nowrap;margin-left:auto}
+.monthTotals .empty{color:#52635e}
+.monthTotals .out{color:#ae4326}
+.monthTotals .inc{color:#006e54}
+@media(max-width:360px){.monthTotals{padding:0 4%;gap:3px}}
+</style>
+<header><h1>🍈 青柚记账</h1><button onclick="backup()">数据备份</button></header>
+<main id="app"></main><footer id="nav"></footer><dialog id="box"></dialog>
+<script>
+const $=id=>document.getElementById(id),key='qingyou1',pad=n=>String(n).padStart(2,'0')
+function today(){let d=new Date;return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+let db=JSON.parse(localStorage.getItem(key)||'null')||{cats:['餐饮','服饰','交通','购物','居家','娱乐','医疗','工资','其他'],rows:[],bud:{}}
+let month=today().slice(0,7),year=false,day='',page=0,cat='',type='',query='',merge=false
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const money=n=>'¥'+(n/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+const sum=(a,t)=>a.reduce((s,r)=>s+(!t||r.t===t?r.v:0),0)
+const period=()=>year?month.slice(0,4):month
+const records=()=>db.rows.filter(r=>r.d.startsWith(period())).sort((a,b)=>b.d.localeCompare(a.d))
+function save(next){try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('保存失败，请检查设备存储空间');return}db=next;$('box').close();render()}
+function move(n){let [y,m]=month.split('-').map(Number),d=new Date(y,m-1+n*(year?12:1),1);month=d.getFullYear()+'-'+pad(d.getMonth()+1);day='';render()}
+const btn=(label,action,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+action+'">'+label+'</button>'
+function options(first,selected){return '<option value="">'+first+'</option>'+db.cats.map(c=>'<option '+(selected===c?'selected':'')+'>'+esc(c)+'</option>').join('')}
+
+
+let annual=false
+function jump(y,m){ if(+y<1900||+y>9999)return
+ annual=false
+ month=y+'-'+pad(m||1);day=cat=type=query='';year=false
+ if(m)page=0
+ render()
+ globalThis.scrollTo?.(0,0)
+}
+function overview(){
+ const y=month.slice(0,4),now=today().slice(0,4)
+ const years=[...new Set([now,...db.rows.map(r=>r.d.slice(0,4))])].sort().reverse()
+ const last=Math.max(+years[0],+y)
+ const picker='<select aria-label="选择年份" onchange="jump(this.value)">'+
+ Array.from({length:last-1899},(_,j)=>last-j).map(k=>'<option value="'+k+'" '+(k==y?'selected':'')+'>'+k+'年</option>').join('')+'</select>'
+ const chooser='<div class="row">'+btn('‹',"jump(String("+y+"-1))")+picker+btn('›',"jump(String("+y+"+1))")+'</div>'
+ const toggle='<div class="switcher">'+btn('月账单','annual=false;render()',!annual)+btn('年账单','annual=true;render()',annual)+'</div>'
+ const rows=annual?db.rows:db.rows.filter(r=>r.d.startsWith(y))
+ const unit=annual?'年':'月',prefix=annual?'总':'年'
+ const cell=v=>'<span class="'+(v?'':'zero')+'">'+(v/100).toFixed(2)+'</span>'
+ const income=sum(rows,'收入'),expense=sum(rows,'支出')
+ const card='<article class="hero"><small>'+prefix+'结余</small><strong>'+money(income-expense)+'</strong><section><div><small>'+prefix+'收入</small><b>'+money(income)+'</b></div><div><small>'+prefix+'支出</small><b>'+money(expense)+'</b></div></section></article>'
+ const heading='<div class="report dim"><span>'+unit+'份</span><span>'+unit+'收入</span><span>'+unit+'支出</span><span>'+unit+'结余</span></div>'
+ const periods=annual?years:Array.from({length:12},(_,j)=>y+'-'+pad(12-j))
+ const lines=periods.map(p=>{
+  const group=rows.filter(r=>r.d.startsWith(p))
+  const i=sum(group,'收入'),o=sum(group,'支出')
+  const action=annual?"jump('"+p+"')":"jump('"+y+"',"+Number(p.slice(5))+")"
+  return '<button class="item report" onclick="'+action+'"><span>'+(annual?p:Number(p.slice(5)))+unit+'</span>'+cell(i)+cell(o)+cell(i-o)+'<i>›</i></button>'
+ }).join('')
+ return '<div class="summary"><section>'+(annual?'<b>全部年份</b>':chooser)+toggle+'</section>'+card+'<article class="ledger"><section><h2>'+(annual?"历年收支":y+" 年每月收支")+'</h2><small>单位：元</small></section>'+heading+lines+'</article>'+(annual?'<p class="dim">年账单按自然年统计（1月1日—12月31日）</p>':'')+'</div>'
+}
+function render(){
+let a=records(),o=sum(a,'支出'),i=sum(a,'收入')
+$('app').innerHTML=`<section><div class="row">${btn('‹','move(-1)')}<b>${period().replace('-','年')+(year?'年':'月')}</b>${btn('›','move(1)')}</div><div class="tabs">${btn('月账单','year=false;day=\'\';render()',!year)}${btn('年账单','year=true;day=\'\';render()',year)}</div></section>
+<article class="hero"><small>本${year?'年':'月'}支出</small><strong>${money(o)}</strong><section><div><small>收入</small><b>${money(i)}</b></div><div><small>结余</small><b>${money(i-o)}</b></div></section></article>`
+if(page===3){$('app').innerHTML=overview()}else if(page===0){
+$('app').innerHTML+=calendar(a)+`<article><section style="margin-bottom:12px"><h2>${day?day.slice(5)+' 明细':'账单明细'}</h2><div class="tabs">${day?btn('全部',"day='';render()"):''}${btn('逐笔','merge=false;render()',!merge)}${btn('同名合并','merge=true;render()',merge)}</div></section>
+<div class="row"><select onchange="cat=this.value;list()">${options('全部分类',cat)}</select><select onchange="type=this.value;list()"><option value="">全部收支</option>${['支出','收入'].map(t=>'<option '+(type===t?'selected':'')+'>'+t+'</option>').join('')}</select></div>
+<input style="margin:8px 0" placeholder="搜索名称" value="${esc(query)}" oninput="query=this.value;list()"><div id="items"></div></article>`
+list()
+}else if(page===1){
+let data=db.cats.map(c=>[c,sum(a.filter(r=>r.c===c),'支出')]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1])
+$('app').innerHTML+='<article><h2>分类支出占比</h2>'+ (data.map(([c,v])=>bar(c,v,o,false)).join('')||'<p>这段时间还没有支出</p>')+'</article>'
+}else{
+let b=db.bud[period()]||[]
+$('app').innerHTML+='<article><section><h2>'+(year?'年度':'月度')+'预算</h2>'+btn('＋ 设置预算','budget()')+'</section><small>总预算和分类预算分别统计，按所选月份或年份设置。</small><br>'+ (b.map(({c,v},j)=>'<div onclick="budget('+j+')">'+bar(c||'总预算',sum(a.filter(r=>!c||r.c===c),'支出'),v,true)+'</div>').join('')||'<p>尚未设置预算</p>')+'</article>'
+}
+$('nav').innerHTML=btn('账单','page=0;render()',page===0)+btn('统计','page=1;render()',page===1)+'<button class="add" onclick="edit()">＋ 记一笔</button>'+btn('预算','page=2;render()',page===2)+btn('总览','page=3;render()',page===3)
+}
+function bar(c,v,total,b){let p=v/total*100;return `<section><b>${esc(c)}</b><div>${money(v)} ${b?'/ '+money(total):''} · ${p.toFixed(1)}%</div></section>${b?'<small>'+(v>total?'超支 ':'剩余 ')+money(Math.abs(total-v))+' · 点击修改</small>':''}<div class="track"><div style="width:${Math.min(100,p)}%;${b&&p>100?'background:coral':''}"></div></div>`}
+
+function yearGrid(a){
+ const y=month.slice(0,4),now=today()
+ const totals=Array.from({length:12},()=>[0,0])
+ for(const r of a)totals[Number(r.d.slice(5,7))-1][r.t==='支出'?0:1]+=r.v
+ function metric(label,v,style){
+  const amount=Math.abs(v)>=100000?(v<0?'−':'')+short(Math.abs(v)):(v/100).toFixed(2)
+  return '<em class="'+(v?style:'empty')+'" title="'+money(v)+'">'+label+'<i>'+amount+'</i></em>'
+ }
+ const spent=new Set(),earned=new Set()
+ for(const r of a)(r.t==='支出'?spent:earned).add(r.d)
+ let html='<article class="almanac"><section><h2>'+y+' 年历</h2><small><span class="out">━ 支出</span>　<span class="inc">━ 收入</span></small></section><div class="months">'
+ for(let m=1;m<=12;m++){
+  const p=y+'-'+pad(m),offset=new Date(+y,m-1,1).getDay(),days=new Date(+y,m,0).getDate()
+  const [o,i]=totals[m-1]
+  const stats='<span class="monthTotals">'+metric('支出',o,'out')+metric('收入',i,'inc')+metric('盈余',i-o,'balance')+'</span>'
+  html+='<button class="mini '+(now.startsWith(p)?'current':'')+'" onclick="openMonth('+m+')"><b>'+m+'月</b>'+stats+'<span class="dates">'+'<i></i>'.repeat(offset)
+  for(let j=1;j<=days;j++){
+   const d=p+'-'+pad(j)
+   html+='<span class="'+(spent.has(d)?'spent ':'')+(earned.has(d)?'earned ':'')+(now===d?'now':'')+'">'+j+'</span>'
+  }
+  html+='</span></button>'
+ }
+ return html+'</div></article>'
+}
+function openMonth(m){
+ month=month.slice(0,4)+'-'+pad(m);year=false;day='';render()
+ globalThis.scrollTo?.(0,0)
+}
+function calendar(a){
+if(year)return yearGrid(a)
+let [y,m]=month.split('-').map(Number),s='<article><section><h2>收支日历</h2><small><span class="out">− 支出</span>　<span class="inc">+ 收入</span></small></section>'
+s+='<div class="grid">'+[...'一二三四五六日'].map(x=>'<div>'+x+'</div>').join('')+'<div></div>'.repeat((new Date(y,m-1,1).getDay()+6)%7)
+for(let j=1;j<=new Date(y,m,0).getDate();j++){
+let d=period()+'-'+pad(j),rows=a.filter(r=>r.d.startsWith(d)),o=sum(rows,'支出'),i=sum(rows,'收入')
+s+=`<button class="${today()===d?'today':''} ${day===d?'chosen':''}" onclick="day=day==='${d}'?'':'${d}';render()">${j}<span class="out">${o?'−'+short(o):'0'}</span><span class="inc">${i?'+'+short(i):''}</span></button>`
+}
+return s+'</div></article>'
+}
+function short(v){return v>=1000000?+(v/1000000).toFixed(1)+'W':v>=100000?+(v/100000).toFixed(1)+'K':v/100}
+function groups(a){let g=new Map;for(let r of a){let k=JSON.stringify([r.t,r.n]);if(!g.has(k))g.set(k,[]);g.get(k).push(r)}return [...g.values()]}
+let shown
+function item(a,action){let r=a[0],out=r.t==='支出';return `<button class="row item" onclick="${action}"><div>${esc(r.n)}<small>${a.length>1?a.length+' 笔 · 查看明细':r.d+' · '+esc(r.c)}</small></div><b class="${out?'out':'inc'}">${out?'−':'+'}${money(sum(a))}</b></button>`}
+function list(){
+let a=records().filter(r=>(!day||r.d===day)&&(!cat||cat===r.c)&&(!type||type===r.t)&&r.n.includes(query.trim()))
+shown=merge?groups(a):a.map(r=>[r])
+$('items').innerHTML=`<small>${a.length} 笔　支出 ${money(sum(a,'支出'))}　收入 ${money(sum(a,'收入'))}</small>`+(shown.map((g,j)=>item(g,'detail('+j+')')).join('')||'<p class="dim">暂无账单</p>')
+}
+function detail(j){let g=shown[j];if(g.length===1)return edit(g[0]);popup('<h2>逐笔明细</h2>'+g.map((r,i)=>item([r],'edit(shown['+j+']['+i+'])')).join(''))}
+function popup(html){let box=$('box');box.innerHTML='<button style="float:right" onclick="document.getElementById(&quot;box&quot;).close()">关闭</button>'+html;if(!box.open)box.showModal()}
+const amount=v=>`<input id="amt" required inputmode="decimal" placeholder="金额（元）" value="${v?v/100:''}">`
+function cents(){let s=$('amt').value.trim();if(/^\d{1,9}(\.\d{1,2})?$/.test(s)&&+s>0)return Math.round(+s*100);alert('请输入正数，最多两位小数，整数最多九位')}
+function edit(r){
+popup(`<h2>${r?'修改账单':'记一笔'}</h2><form id="form"><select id="kind"><option>支出</option><option ${r?.t==='收入'?'selected':''}>收入</option></select>${amount(r?.v)}<input id="title" maxlength="50" placeholder="名称（选填，留空使用分类名）" value="${esc(r?.autoName?'':r?.n||'')}"><select id="category">${options('选择分类',r?.c||cat)}</select><input id="custom" placeholder="或输入新分类" maxlength="16"><input id="date" required type="date" value="${r?.d||day||(today().startsWith(period())?today():month+'-01')}"><button class="save">保存账单</button>${r?'<button type="button" id="del" class="out">删除</button>':''}</form>`)
+if(r)$('del').onclick=()=>confirm('删除这笔账单？')&&save({...db,rows:db.rows.filter(x=>x!==r)})
+$('form').onsubmit=e=>{e.preventDefault();let v=cents(),n=$('title').value.trim(),c=$('custom').value.trim()||$('category').value,d=$('date').value,t=$('kind').value;if(!v)return;if(!c)return alert('请选择或输入分类')
+month=d.slice(0,7);day='';cat=type=query='';page=0
+save({...db,cats:[...new Set([...db.cats,c])],rows:[{v,n:n||c,autoName:!n,c,d,t},...db.rows.filter(x=>x!==r)]})}
+}
+function budget(j){
+let p=period(),b=db.bud[p]||[],r=b[j]
+popup(`<h2>${p} 预算</h2><form id="form"><select id="category" ${r?'disabled':''}>${options('总预算',r?.c)}</select>${r?'':'<input id="custom" maxlength="16" placeholder="或输入新分类">'}${amount(r?.v)}<button class="save">保存预算</button>${r?'<button type="button" id="del">删除预算</button>':''}</form>`)
+if(r)$('del').onclick=()=>confirm('删除预算？')&&save({...db,bud:{...db.bud,[p]:b.filter(x=>x!==r)}})
+$('form').onsubmit=e=>{e.preventDefault();let v=cents(),c=$('custom')?.value.trim()||$('category').value;if(v)save({...db,cats:c?[...new Set([...db.cats,c])]:db.cats,bud:{...db.bud,[p]:[...b.filter(x=>x.c!==c),{c,v}]}})}
+}
+function backup(){
+popup('<h2>本机数据</h2><p>账单仅保存在当前设备。清理网站数据前请导出备份。</p><a id="download" download="青柚记账-'+today()+'.json">导出全部数据</a><p>从备份恢复</p><input type="file" id="file" accept=".json">')
+$('download').href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}))
+$('file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text()),str=s=>typeof s==='string',valid=r=>str(r.c)&&Number.isSafeInteger(r.v)&&r.v>0
+if(!x.cats.every(str)||!x.rows.every(r=>valid(r)&&str(r.n)&&str(r.d)&&/^\d{4}-\d\d-\d\d$/.test(r.d)&&['收入','支出'].includes(r.t))||Array.isArray(x.bud)||typeof x.bud!=='object'||!Object.values(x.bud).every(b=>b.every(valid)))throw Error()
+if(confirm('恢复 '+x.rows.length+' 笔账单并覆盖当前数据？'))save(x)}catch{alert('无法读取备份')}}
+}
+render()
+if(location.protocol==='https:')navigator.serviceWorker?.register('./sw.js')
+</script></html>
+
